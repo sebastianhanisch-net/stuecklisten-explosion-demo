@@ -19,7 +19,7 @@ DEFAULT_FAMILIE = FAHRRAD
 C_MIN, C_MAX, DEFAULT_C = 2, 8, 3          # Fächer c: Kinder je Baugruppe (geschichtet: Mittel von 1..2c-1)
 L_MIN, L_MAX, DEFAULT_L = 3, 20, 6         # Ebenen L (Rautenkette: Rauten k = L); Aufwand der Erzeugung O(L * Breitengrenze * c), unter 0,05 s
 S_MIN, S_MAX, DEFAULT_S = 8, 60, 12        # Teile je Ebene beim festen Fächer; S_MIN >= C_MAX, sonst gäbe es keine c verschiedenen Kinder
-RHO_OPTIONS = (0.25, 0.5, 1.0, 2.0)        # Wiederverwendung rho: Ebenengröße = rho * Größe der Vorebene * c (mindestens c, höchstens CAP)
+RHO_OPTIONS = (0.25, 0.5, 1.0, 2.0)        # Ebenenbreite rho: Ebenengröße = rho * Größe der Vorebene * c (mindestens c, höchstens CAP)
 DEFAULT_RHO = 1.0
 SKIP_OPTIONS = (0.0, 0.05, 0.1, 0.2, 0.4)  # Wahrscheinlichkeit, dass ein Kind aus der übernächsten Ebene kommt (Ebenensprung)
 DEFAULT_SKIP = 0.2
@@ -34,7 +34,7 @@ SEED_MAX, DEFAULT_SEED = 999999, 35
 BEDARF = 10                                # Bedarf an Enderzeugnissen
 BESTAND_GROESSEN = (5, 20)                 # Bestand eines Teils, falls es Bestand hat
 CAP = 60                                   # Breitengrenze der geschichteten Stückliste (Teile je Ebene)
-P_ZUKAUF = 0.15                            # Anteil Zukaufteile (ohne Kinder) in den Ebenen 1 bis L-2
+P_ZUKAUF = 0.15                            # Anteil Zukaufteile (ziehen keine Kinder) in den Ebenen 1 bis L-2; angehängte vaterlose Teile können ihnen Kinder geben
 NORMTEILE = 12                             # Vorrat an Normteilen im Baukasten
 P_BAUGRUPPE = 0.6                          # Baukasten: Wahrscheinlichkeit, dass ein Kind eine Baugruppe ist
 SKIP_MESS = 0.2                            # Ebenensprung in den Messreihen der Experimente 2 und 4
@@ -66,6 +66,6 @@ PRESET_HELP = {
     "Fester Fächer (c = 3, L = 8)": "Jedes Teil hat genau 3 Kinder, 8 Ebenen, 12 Teile je Ebene: Besuche (3^8 - 1) / 2 = 3280, wie viele Teile es auch gibt (Satz, Experiment 2).",
     "Baukasten (nur Normteile geteilt)": "Nur Normteile werden mehrfach verwendet: keine Explosion, Besuche liegen unter den Einheiten (Satz, Experiment 1). Ein Fall ohne Effekt.",
     "Rautenkette (k = 10)": "Gestapelte Mehrfachverwendung von Baugruppen: 2047 Besuche gegen 59 Einheiten. Hier explodiert die Auflösung als Baum.",
-    "Zufallsstückliste": "Eine erfundene Zufallsstückliste (c = 3, 6 Ebenen, Wiederverwendung 1, ohne Ebenensprung, Bestandsdichte 0,5): Baumdenken weicht ab.",
+    "Zufallsstückliste": "Eine erfundene Zufallsstückliste (c = 3, 6 Ebenen, ρ = 1, ohne Ebenensprung, Bestandsdichte 0,5): Baumdenken weicht ab.",
     "Ohne Bestand": "Dieselbe Zufallsstückliste ohne Bestand: Baumdenken und die Rechnung im DAG geben dasselbe Netto (kein Bestand, der doppelt vergeben werden könnte). Ein Fall ohne Effekt.",
 }

@@ -22,6 +22,7 @@ from pathlib import Path
 
 import pytest
 
+import sle_constants as C
 import sle_evaluation as ev
 import sle_tables as T
 from sle_brutto import besuche, einheiten, wege_je_teil
@@ -114,6 +115,44 @@ def test_zerlegung(readme, tab):
     assert (breit, schmal) == ("6,8 / 6,7 / 3,4", "4,0 / 3,3 / 2,9")
     _drin(readme, f"bei ρ = 2 {breit}, bei ρ = 0,25 {schmal}")
     assert zl["Standard"]["faktor"] == next(z for z in tab["rho"] if (z["c"], z["L"]) == (3, 14))["faktor"]    # gleiche Zufalls-Seeds wie die Tabelle über rho
+
+
+def test_zukaufteile_bekommen_durch_das_anhaengen_kinder(monkeypatch):
+    """README: c = 3, L = 6, rho = 1, ohne Sprung, Zufalls-Seeds 0 bis 199: 850 von 2961 Zukaufteilen haben Kinder."""
+    import sle_generator as G
+    from sle_rng import SplitMix64
+    from sle_struktur import ohne_unerreichbare
+
+    groessen = [1]
+    for _ in range(1, 6):
+        groessen.append(min(C.CAP, max(3, 3 * groessen[-1])))
+    gesehen = {}
+
+    def merken(kids, level):
+        gesehen["kids"] = kids
+        return ohne_unerreichbare(kids, level)
+
+    monkeypatch.setattr(G, "ohne_unerreichbare", merken)
+    mit_kindern = gesamt = 0
+    for seed in range(200):
+        rng = SplitMix64(seed)  # die ersten Züge des Generators entscheiden je Teil der Ebenen 1 bis L-2 über den Zukauf
+        erste = sum(groessen[:1])
+        zukauf = []
+        for l in range(1, 5):
+            zukauf += [p for p in range(erste, erste + groessen[l]) if rng.random() < C.P_ZUKAUF]
+            erste += groessen[l]
+        G.gen_geschichtet(SplitMix64(seed), 6, 3, 1.0, 0.0)
+        gesamt += len(zukauf)
+        mit_kindern += sum(1 for p in zukauf if gesehen["kids"][p])
+    assert (mit_kindern, gesamt) == (850, 2961)
+
+
+def test_anteil_mehrfach_verwendeter_teile_folgt_rho_nicht_gleichmaessig():
+    """App, Hilfe zu ρ: in den neun Messzellen ist der Anteil bei ρ = 0,25 am größten, die Reihe ist aber nicht in jeder Zelle monoton."""
+    zellen = [{r["rho"]: r["mehrvater"] for r in z["reihe"]} for z in T.lade()["rho"]]
+    assert len(zellen) == 9
+    assert all(max(z, key=z.get) == 0.25 for z in zellen)
+    assert any([z[r] for r in (0.25, 0.5, 1.0, 2.0)] != sorted((z[r] for r in z), reverse=True) for z in zellen)
 
 
 def test_raute(readme):

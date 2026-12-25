@@ -201,7 +201,7 @@ def verdict_rho(zellen, gegenfall=(3, 14)):
             f"{komma(lo, 1)} und {komma(hi, 1)}; höchstens 2,5 in {len(klein)} von {len(fak)} Zellen, über 10 in {len(gross_)}")
     if gegenfall in fak:
         text += f" (c = {gegenfall[0]}, L = {gegenfall[1]}: {komma(fak[gegenfall], 1)})"
-    text += (". Beim festen Fächer hängen die Besuche nicht an der Wiederverwendung (Satz); bei diesen Zufallsstücklisten hängen sie je nach (c, L) mehr oder weniger daran. "
+    text += (". Beim festen Fächer hängen die Besuche nicht an den Teilen je Ebene (Satz); bei diesen Zufallsstücklisten hängen sie je nach (c, L) mehr oder weniger an rho. "
              "Das ist eine Eigenschaft des Generators, kein Befund über echte Stücklisten.")
     return "warning" if gross_ else "info", text
 
@@ -256,8 +256,9 @@ def verdict_baukasten(zeilen):
 def verdict_baumdenken(teil_name, wahr_teil, baum_teil, summe_wahr, summe_baum, unterdeckt):
     """Experiment 3 an der gewählten Stückliste: Baumdenken gegen das Netto im DAG; Stück je Teil und Summe über alle Teile."""
     if summe_baum == summe_wahr:
-        return "info", (f"Baumdenken und DAG-Netto geben dasselbe Netto (Summe {ganz(summe_wahr)} Stück): hier wird kein Bestand zu Lasten des Netto mehrfach vergeben: "
-                        "es gibt keinen Bestand, kein Teil mit Bestand an mehreren Wegen, oder der Bestand deckt den Bedarf an jedem Vorkommen.")
+        return "info", (f"Baumdenken und DAG-Netto geben dasselbe Netto (Summe {ganz(summe_wahr)} Stück): hier wird kein Bestand zu Lasten des Netto mehrfach vergeben, "
+                        "zum Beispiel weil es keinen Bestand gibt, kein Teil mit Bestand an mehreren Wegen sitzt oder bei jedem solchen Teil der Bestand den gesamten "
+                        "Bedarf (alle Vorkommen zusammen) deckt.")
     return "warning", (f"Baumdenken: Netto {teil_name} {ganz(baum_teil)} statt {ganz(wahr_teil)} Stück (der Bestand wird bei jedem Vorkommen neu vergeben); über alle Teile Summe {ganz(summe_baum)} statt "
                        f"{ganz(summe_wahr)}, es fehlen {prozent(unterdeckt)} des richtigen Netto. Baumdenken liefert nie mehr als das richtige Netto.")
 
@@ -270,7 +271,8 @@ def verdict_baumdenken_zaehlung(z, familie_name):
     teil += f"; {z['zu_gross']} von {z['n']} Instanzen zu groß, nicht gerechnet)."
     kind = "warning" if z["abweichend"] else "info"
     if z["abweichend"] == 0:
-        teil += " Keine Abweichung: ohne Bestand, ohne mehrfach besuchte Teile mit Bestand oder wenn der Bestand den Bedarf an jedem Vorkommen deckt, ist Baumdenken richtig."
+        teil += (" Keine Abweichung. Baumdenken ist zum Beispiel richtig ohne Bestand, ohne mehrfach besuchte Teile mit Bestand oder wenn bei jedem solchen Teil der "
+                 "Bestand den gesamten Bedarf (alle Vorkommen zusammen) deckt.")
     return kind, teil
 
 

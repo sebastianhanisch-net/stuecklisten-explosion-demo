@@ -1,5 +1,6 @@
-"""Low-Level-Code (Dispositionsstufe): Zahl der Kanten des LÄNGSTEN Wegs vom Enderzeugnis zum Teil (Enderzeugnis = 0; die App legt diese Konvention offen,
-ob Systeme bei 0 oder 1 beginnen, ist nicht geprüft). Rechenkern wie der längste Weg im DAG mit Einheitskosten."""
+"""Low-Level-Code (Dispositionsstufe): Zahl der Kanten des LÄNGSTEN Wegs vom Enderzeugnis zum Teil (Enderzeugnis = 0, wie in den Folien von S. B. Gershwin,
+MIT 2.854, „Material Requirements Planning“, 2016: Endprodukt auf Ebene 0, Code = tiefste Ebene, auf der ein Teil vorkommt). Rechenkern wie der längste Weg
+im DAG mit Einheitskosten."""
 
 from sle_struktur import topo_order
 

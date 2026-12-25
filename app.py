@@ -96,16 +96,16 @@ with st.sidebar:
     st.header("⚙️ Einstellungen")
     st.markdown("**Stückliste**")
     familie = st.selectbox("Familie", SETTING_SPECS["familie_select"].options, key="familie_select", format_func=C.FAMILIE_NAME.get,
-                           help="Fahrrad: das feste Handbeispiel. Fester Fächer: jedes Teil hat genau c Kinder. Zufall, geschichtet: Ebenen mit Wiederverwendung. Baukasten: nur Normteile geteilt. Rautenkette: gestapelte Rauten.")
+                           help="Fahrrad: das feste Handbeispiel. Fester Fächer: jedes Teil hat genau c Kinder. Zufall, geschichtet: Ebenen mit Wiederverwendung. Baukasten: nur Normteile geteilt. Rautenkette: Ebenen mit je zwei Teilen, jedes verweist auf beide darunter.")
     fahrrad = familie == C.FAHRRAD
     c = st.slider("Fächer c", *bounds("c_slider"), key="c_slider",
                   help="Kinder je Baugruppe (fester Fächer, Baukasten) bzw. Mittel von 1 bis 2c-1 Kindern (geschichtet). Ohne Wirkung beim Fahrrad und bei der Rautenkette.")
     L = st.slider("Ebenen L", *bounds("L_slider"), key="L_slider",
-                  help="Zahl der Entwurfsebenen; bei der Rautenkette die Zahl k der gestapelten Rauten. Ohne Wirkung beim Fahrrad.")
+                  help="Zahl der Entwurfsebenen; bei der Rautenkette die Zahl k der Ebenen unter dem Enderzeugnis. Ohne Wirkung beim Fahrrad.")
     s = st.slider("Teile je Ebene s", *bounds("s_slider"), key="s_slider",
                   help="Nur beim festen Fächer wirksam: wie viele Teile jede Ebene hat. Die Besuche hängen davon nicht ab (Satz), die Einheiten schon.")
-    rho = st.select_slider("Wiederverwendung ρ", SETTING_SPECS["rho_select"].options, key="rho_select", disabled=familie != C.GESCHICHTET,
-                           help="Ebenengröße = ρ mal Größe der Vorebene mal c, mindestens c, höchstens 60.")
+    rho = st.select_slider("Ebenenbreite ρ", SETTING_SPECS["rho_select"].options, key="rho_select", disabled=familie != C.GESCHICHTET,
+                           help="Ebenengröße = ρ mal Größe der Vorebene mal c, mindestens c, höchstens 60. Großes ρ heißt breitere Ebenen. Der Anteil mehrfach verwendeter Teile folgt ρ nicht gleichmäßig; in den neun Messzellen ist er bei ρ = 0,25 am größten.")
     skip = st.select_slider("Ebenensprung", SETTING_SPECS["skip_select"].options, key="skip_select", disabled=familie != C.GESCHICHTET,
                             help="Wahrscheinlichkeit, dass ein Kind aus der übernächsten Ebene kommt: macht Low-Level-Code und kürzeste Tiefe verschieden.")
     st.markdown("**Bestand und Reihenfolge**")
@@ -209,7 +209,7 @@ if (live := st.session_state.get("live_rho")) is not None:
     else:
         st.caption("Die letzte Messung gehört zu anderen Einstellungen; zum Aktualisieren den Knopf erneut drücken.")
 
-st.markdown("**Gegenfall Rautenkette:** k gestapelte Rauten (jede Raute: ein Teil, zwei Zwischenteile, ein gemeinsames Unterteil).")
+st.markdown("**Gegenfall Rautenkette:** ein Enderzeugnis und darunter k Ebenen mit je zwei Teilen; jedes Teil verweist auf beide Teile der nächsten Ebene (Menge 2).")
 st.dataframe([{"k": k, "Besuche naiv": EV.ganz(_raute(k)[0]), "Einheiten DAG": EV.ganz(_raute(k)[1])} for k in (2, 4, 6, 8, 10, 12)], hide_index=True, width="stretch")
 st.caption("Besuche 2^(k+1) − 1, Einheiten 6k − 1 (Satz, folgt aus dem Bau; in den Tests für k = 1 bis 12 nachgerechnet).")
 _zeige(EV.verdict_baukasten(tab["baukasten"]))
@@ -256,7 +256,7 @@ st.markdown(
     "Zwei Abläufe sind **reihenfolgeabhängig**: „verwerfen“ (später eintreffender Bedarf geht verloren) und „ungenettet addieren“ (er wird ungenettet addiert und weitergereicht). Beide sind in **jeder topologischen "
     "Reihenfolge** richtig (Satz, folgt aus dem Bau; in den Tests an allen 120 Reihenfolgen des Fahrrads und an Zufallsinstanzen als Identität geprüft) und können falsch sein, wenn die Reihenfolge nicht topologisch ist, "
     "etwa bei Sortierung nach kürzester Tiefe; wie oft, zeigt die Zählung unten und hängt vom Ebenensprung, von der Zahl der Ebenen und vom Gleichstand ab. Baumdenken dagegen **hängt nicht von der "
-    "Reihenfolge ab** und weicht bei Bestand an mehrfach besuchten Teilen in jeder Reihenfolge gleich ab. „Verwerfen“ braucht keinen Bestand, um abzuweichen; „ungenettet addieren“ und Baumdenken brauchen ihn (Zählung unten). Mit Wegen und Hülle in Graphen beschäftigt sich die Demo `wege-und-huelle-demo` "
+    "Reihenfolge ab**: wo es abweicht (möglich bei Bestand an mehrfach besuchten Teilen), weicht es in jeder Reihenfolge gleich ab. „Verwerfen“ braucht keinen Bestand, um abzuweichen; „ungenettet addieren“ und Baumdenken brauchen ihn (Zählung unten). Mit Wegen und Hülle in Graphen beschäftigt sich die Demo `wege-und-huelle-demo` "
     "(nur der Name, hier nicht verlinkt)."
 )
 rf = EV.reihenfolgen(a)
@@ -307,7 +307,7 @@ st.markdown(
 | **Menge je Verknüpfung ist ganzzahlig, Bedarf in Stück** | Lose Mengen, Ausbeuten und Ausschuss machen aus dem Bedarf Gleitkommazahlen; hier ganze Zahlen (Python, kein Überlauf). | – |
 | **Der Bestand ist ein fester Vorrat je Teil** | Reservierungen, Chargen und Termine kommen nicht vor; ein Bestand ist hier eine Zahl. | Losgrößen und Bestandsplanung |
 | **Eine Variante je Teil** | Varianten und Alternativstücklisten (Wahl zwischen Unterbaugruppen) sind nicht modelliert. | – |
-| **Die Generatoren** | Die Zahlen gelten für diese Familien: fester Fächer, Zufall, geschichtet (Ebenengröße, Zukauf 0,15, Sprung, Obergrenze 60), Baukasten, Rautenkette, ein Fahrrad. Echte Stücklisten sind nicht Teil der Messung. | – |
+| **Die Generatoren** | Die Zahlen gelten für diese Familien: fester Fächer, Zufall, geschichtet (Ebenengröße, Zukauf 0,15, Sprung, Obergrenze 60; vaterlose Teile werden angehängt, auch an ein Zukaufteil), Baukasten, Rautenkette, ein Fahrrad. Echte Stücklisten sind nicht Teil der Messung. | – |
 | **Zerlegung durch Abschalten** | Abschalten einer Eigenschaft ist keine Herleitung; die Wirkungen multiplizieren sich nicht einfach. Der Faktor über ρ streut mit den Zufalls-Seeds. | – |
 | **Wanduhr** | Sekunden gelten nur für diese Python-Implementierung auf dem Rechner der Messung; die Umrechnung auf die aktuelle Stückliste nimmt gleiche Kosten je Besuch an. | – |
 """
@@ -334,8 +334,8 @@ Einheiten DAG: $n + m$ ($m$ = Zahl der Verknüpfungen).
         r"""
 Jede topologische Reihenfolge gibt dasselbe $N$ (Satz: $G(p)$ hängt nur von den Vätern ab, und alle Väter von $p$ liegen in jeder topologischen Reihenfolge vor $p$).
 
-**Baumdenken.** Jeder Weg $\pi$ vom Enderzeugnis zu $p$ nettet einzeln: $N_\pi = \max(0, G_\pi - B(p))$. Da $x \mapsto \max(0, x - s)$ konvex ist und in 0 den Wert 0 hat, ist sie
-superadditiv: $\sum_\pi \max(0, x_\pi - s) \le \max(0, \sum_\pi x_\pi - s)$. Mit der Monotonie von $N$ in $G$ folgt per Induktion über die topologische Reihenfolge, dass Baumdenken nie mehr Netto liefert als die Rechnung im DAG (eigene Herleitung, nicht aus der Literatur;
+**Baumdenken.** Jeder Weg $\pi$ vom Enderzeugnis zu $p$ nettet einzeln: $N_\pi = \max(0, G_\pi - B(p))$. Da $x \mapsto \max(0, x - B)$ mit $B = B(p) \ge 0$ konvex ist und in 0 den Wert 0 hat, ist sie
+superadditiv: $\sum_\pi \max(0, x_\pi - B) \le \max(0, \sum_\pi x_\pi - B)$. Mit der Monotonie von $N$ in $G$ folgt per Induktion über die topologische Reihenfolge, dass Baumdenken nie mehr Netto liefert als die Rechnung im DAG (eigene Herleitung, nicht aus der Literatur;
 in den Tests an allen Zufallsinstanzen und am Fahrrad geprüft).
 
 **Low-Level-Code.** $\mathrm{LLC}(0) = 0$, $\mathrm{LLC}(p) = 1 + \max_{f \to p} \mathrm{LLC}(f)$ (längster Weg in Kanten); die kürzeste Tiefe ist die Länge des kürzesten Weges.

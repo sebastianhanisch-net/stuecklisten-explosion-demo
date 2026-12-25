@@ -44,7 +44,7 @@ def gen_geschichtet(rng, L, c, rho, skip, cap=C.CAP, pbuy=C.P_ZUKAUF, faecher="z
     """Geschichtete Zufallsstückliste. Ebene l hat max(c, round(rho * Größe(l-1) * c)) Teile, höchstens cap. Jedes Teil, das nicht zugekauft ist (Wahrscheinlichkeit
     pbuy; nicht in Ebene 0 und L-1), zieht 1..2c-1 verschiedene Kinder aus der nächsten Ebene, jedes mit Wahrscheinlichkeit `skip` aus der übernächsten (Ebenensprung);
     eine doppelte Ziehung wird wiederholt (bei faecher="zufall" höchstens 10 f Versuche, bei schmalen Ebenen bleibt der Fächer deshalb gelegentlich unter f). Teile ohne
-    Vater werden an ein zufälliges Teil der Vorebene gehängt. Mengen 1..3.
+    Vater werden an ein zufälliges Teil der Vorebene gehängt, auch an ein Zukaufteil, das dadurch doch Kinder bekommt. Mengen 1..3.
 
     Die letzten drei Schalter sind für die Zerlegung des Faktors über rho (Experiment 2): faecher="fest" nimmt genau c Kinder statt 1..2c-1 (die Zufallszahl wird
     trotzdem gezogen, die Folgen bleiben vergleichbar; die Ziehung wird ohne Versuchsgrenze wiederholt, bis c verschiedene Kinder da sind), `breite` setzt jede Ebene auf diese Zahl (rho ohne Wirkung), waisen=False lässt vaterlose Teile weg."""

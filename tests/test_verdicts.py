@@ -114,6 +114,23 @@ def test_verdict_baumdenken_zaehlung():
     assert kind == "info" and "Alle 40 Instanzen" in text and "20.000" in text
 
 
+def test_keine_abweichung_wird_nicht_mit_der_deckung_jedes_einzelnen_vorkommens_begruendet():
+    """Fahrrad mit 50 Schrauben: der Bestand deckt jedes Vorkommen einzeln (20, 10, 48), aber nicht die Summe 78; Baumdenken liefert 0 statt 28."""
+    from sle_brutto import bedarf
+    from sle_generator import FAHRRAD_BEDARF, fahrrad
+    from sle_llc import reihenfolge_nach_llc
+    from sle_netto import netto_baumdenken, netto_exakt
+
+    bom, bestand = fahrrad()
+    viel = (*bestand[:4], 50)
+    assert bedarf(bom, FAHRRAD_BEDARF)[4] == 90 and viel[4] > max(20, 10, 48)
+    assert netto_baumdenken(bom, FAHRRAD_BEDARF, viel, 20_000)[4] == 0
+    assert netto_exakt(bom, FAHRRAD_BEDARF, viel, reihenfolge_nach_llc(bom))[4] == 28
+    z = {"n": 40, "gerechnet": 40, "zu_gross": 0, "abweichend": 0, "median_abweichung": 0.0, "ueber_wahr": 0}
+    for text in (ev.verdict_baumdenken_zaehlung(z, "Zufall, geschichtet")[1], ev.verdict_baumdenken("T3", 5, 5, 40, 40, 0.0)[1]):
+        assert "jedem Vorkommen" not in text and "alle Vorkommen zusammen" in text
+
+
 def test_verdict_baumdenken_raster():
     def r(d, abw, ueber=0, c=5, L=6, skip=0.0):
         return {"c": c, "L": L, "skip": skip, "dichte": d, "n": 60, "gerechnet": 60, "zu_gross": 0, "abweichend": abw, "median_abweichung": 0.1, "ueber_wahr": ueber}
