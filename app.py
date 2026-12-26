@@ -73,6 +73,17 @@ Alle Stücklisten sind **erfunden**; die Zahlen gelten für die Generatoren dies
 """
 )
 
+# erklaerseite:einfach:start (erzeugt von tools/set_demo_explainer.py (Website-Repo) aus tools/content/explainers/stuecklisten-erklaert.json, nicht von Hand ändern)
+with st.expander("💬 In einfachen Worten"):
+    st.markdown(
+        """
+Eine **Stückliste** sagt, aus welchen Teilen ein Erzeugnis besteht. Manche Teile kommen an mehreren Stellen vor, etwa dieselbe Schraube. Wer ausrechnet, was noch beschafft werden muss, zählt erst den Bedarf aus allen Stellen zusammen und zieht den Lagerbestand dann ein einziges Mal ab. Wer jede Stelle für sich rechnet, kann denselben Vorrat mehrfach vergeben und bekommt dann zu wenig heraus. Außerdem zählt die Reihenfolge: Ein Teil darf erst abgerechnet werden, wenn alle Teile, in denen es steckt, fertig sind. Und die Zahl der Stellen kann sehr viel größer werden als die Zahl der Teile. Die Demo zeigt das an erfundenen Stücklisten.
+
+[Ausführlich und verständlich erklärt, mit Fachteil](https://sebastianhanisch.net/stuecklisten-erklaert.html)
+        """
+    )
+# erklaerseite:einfach:end
+
 with st.expander("So funktioniert die Auflösung", expanded=True):
     fb = EV.analyse(EV.Settings(familie=C.FAHRRAD))
     st.markdown(
@@ -316,6 +327,26 @@ st.markdown(
 st.markdown("---")
 
 with st.expander("📐 Mathematische Formulierung"):
+    # erklaerseite:lesehilfe:start (erzeugt von tools/set_demo_explainer.py (Website-Repo) aus tools/content/explainers/stuecklisten-erklaert.json, nicht von Hand ändern)
+    st.markdown(
+        r"""
+**Lesehilfe.** Gegeben ist eine Stückliste mit Mengen, ein Bedarf am Enderzeugnis und ein Lagerbestand je Teil; gesucht ist, was von jedem Teil noch beschafft oder gefertigt werden muss. Daneben wird gezählt, wie viele Besuche ein naives Auffalten braucht.
+
+| Symbol | Bedeutung |
+|---|---|
+| $n$, $m$ | Zahl der Teile und der Verknüpfungen (Teil 0 ist das Enderzeugnis) |
+| $q_{fp}$ | Menge: so viele Stück von Teil $p$ stecken in einem Stück von Teil $f$ |
+| $\mathrm{size}(p)$, $w(p)$ | Größe des aufgefalteten Baums unter $p$; Zahl der Wege vom Enderzeugnis zu $p$ |
+| $c$, $L$ | Kinder je Teil (beim geschichteten Zufall im Mittel) und Zahl der Ebenen |
+| $D$, $B(p)$ | Bedarf am Enderzeugnis; Lagerbestand des Teils $p$ |
+| $G(p)$, $N(p)$ | Bedarf an Teil $p$ vor und nach Abzug des Bestands |
+| $\pi$, $G_\pi$, $N_\pi$ | ein Weg vom Enderzeugnis zum Teil; Bedarf und Netto auf diesem Weg |
+| $\mathrm{LLC}(p)$ | Low-Level-Code: längster Weg in Kanten vom Enderzeugnis |
+
+[Schritt für Schritt erklärt, mit Herleitung und Literatur](https://sebastianhanisch.net/stuecklisten-erklaert.html#fachleute)
+        """
+    )
+    # erklaerseite:lesehilfe:end
     st.markdown(
         r"""
 **Stückliste.** Ein gerichteter kreisfreier Graph auf den Teilen $0, \dots, n-1$ (Teil 0 ist das Enderzeugnis); eine Verknüpfung $f \to p$ hat die Menge $q_{fp} \in \{1, 2, 3\}$.
